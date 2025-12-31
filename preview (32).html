@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Проклятый Дед Мороз</title>
+
+    <style>
+
+        * {
+
+            margin: 0;
+
+            padding: 0;
+
+            box-sizing: border-box;
+
+        }
+
+        body {
+
+            background: #0a0a0a;
+
+            color: #c0c0c0;
+
+            font-family: 'Times New Roman', serif;
+
+            min-height: 100vh;
+
+            overflow-x: hidden;
+
+        }
+
+        .snow {
+
+            position: fixed;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            pointer-events: none;
+
+            z-index: 1000;
+
+        }
+
+        .snowflake {
+
+            position: absolute;
+
+            color: #fff;
+
+            opacity: 0.7;
+
+            animation: fall linear infinite;
+
+        }
+
+        @keyframes fall {
+
+            0% { transform: translateY(-10px) rotate(0deg); }
+
+            100% { transform: translateY(100vh) rotate(360deg); }
+
+        }
+
+        #game-container {
+
+            max-width: 800px;
+
+            margin: 0 auto;
+
+            padding: 20px;
+
+            position: relative;
+
+            z-index: 1;
+
+        }
+
+        #title-screen {
+
+            text-align: center;
+
+            padding: 50px 20px;
+
+        }
+
+        #title-screen h1 {
+
+            font-size: 3em;
+
+            color: #8b0000;
+
+            text-shadow: 0 0 20px #ff0000, 0 0 40px #8b0000;
+
+            margin-bottom: 20px;
+
+            animation: flicker 3s infinite;
+
+        }
+
+        @keyframes flicker {
+
+            0%, 100% { opacity: 1; }
+
+            50% { opacity: 0.8; }
+
+            52% { opacity: 0.4; }
+
+            54% { opacity: 0.9; }
+
+        }
+
+        .creepy-santa {
+
+            font-size: 150px;
+
+            filter: grayscale(50%) brightness(0.7);
+
+            animation: breathe 4s ease-in-out infinite;
+
+        }
+
+        @keyframes breathe {
+
+            0%, 100% { transform: scale(1); filter: grayscale(50%) brightness(0.7); }
+
+            50% { transform: scale(1.05); filter: grayscale(30%) brightness(0.5) hue-rotate(20deg); }
+
+        }
+
+        .subtitle {
+
+            font-style: italic;
+
+            color: #666;
+
+            margin: 20px 0;
+
+            font-size: 1.2em;
+
+        }
+
+        .start-btn {
+
+            background: linear-gradient(180deg, #2a0000, #0a0000);
+
+            border: 2px solid #8b0000;
+
+            color: #ff4444;
+
+            padding: 15px 50px;
+
+            font-size: 1.5em;
+
+            cursor: pointer;
+
+            font-family: inherit;
+
+            margin-top: 30px;
+
+            transition: all 0.3s;
+
+            text-transform: uppercase;
+
+            letter-spacing: 3px;
+
+        }
+
+        .start-btn:hover {
+
+            background: #8b0000;
+
+            color: #fff;
+
+            box-shadow: 0 0 30px #ff0000;
+
+            transform: scale(1.05);
+
+        }
+
+        #game-screen {
+
+            display: none;
+
+        }
+
+        .scene-image {
+
+            width: 100%;
+
+            height: 300px;
+
+            background: #111;
+
+            border: 3px solid #333;
+
+            margin-bottom: 20px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 100px;
+
+            position: relative;
+
+            overflow: hidden;
+
+        }
+
+        .scene-image::before {
+
+            content: '';
+
+            position: absolute;
+
+            top: 0;
+
+            left: 0;
+
+            right: 0;
+
+            bottom: 0;
+
+            background: repeating-linear-gradient(
+
+                0deg,
+
+                rgba(0,0,0,0.1) 0px,
+
+                rgba(0,0,0,0.1) 1px,
+
+                transparent 1px,
+
+                transparent 2px
+
+            );
+
+            pointer-events: none;
+
+            animation: scanlines 0.1s linear infinite;
+
+        }
+
+        @keyframes scanlines {
+
+            0% { transform: translateY(0); }
+
+            100% { transform: translateY(2px); }
+
+        }
+
+        .story-text {
+
+            background: rgba(20, 0, 0, 0.8);
+
+            border-left: 4px solid #8b0000;
+
+            padding: 20px;
+
+            margin-bottom: 20px;
+
+            line-height: 1.8;
+
+            font-size: 1.1em;
+
+        }
+
+        .story-text.warning {
+
+            border-left-color: #ff0000;
+
+            animation: pulse-border 1s infinite;
+
+        }
+
+        @keyframes pulse-border {
+
+            0%, 100% { border-left-color: #ff0000; }
+
+            50% { border-left-color: #440000; }
+
+        }
+
+        .choices {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 10px;
+
+        }
+
+        .choice-btn {
+
+            background: rgba(30, 0, 0, 0.9);
+
+            border: 1px solid #444;
+
+            color: #aaa;
+
+            padding: 15px 20px;
+
+            font-size: 1em;
+
+            cursor: pointer;
+
+            font-family: inherit;
+
+            text-align: left;
+
+            transition: all 0.3s;
+
+        }
+
+        .choice-btn:hover {
+
+            background: #8b0000;
+
+            color: #fff;
+
+            border-color: #ff0000;
+
+            padding-left: 30px;
+
+        }
+
+        .choice-btn:disabled {
+
+            opacity: 0.5;
+
+            cursor: not-allowed;
+
+        }
+
+        .stats-bar {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            background: rgba(0,0,0,0.8);
+
+            padding: 10px 20px;
+
+            border: 1px solid #333;
+
+            margin-bottom: 20px;
+
+        }
+
+        .stat {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+        }
+
+        .stat-icon {
+
+            font-size: 1.5em;
+
+        }
+
+        .stat-bar {
+
+            width: 100px;
+
+            height: 10px;
+
+            background: #222;
+
+            border: 1px solid #444;
+
+            overflow: hidden;
+
+        }
+
+        .stat-fill {
+
+            height: 100%;
+
+            transition: width 0.5s, background 0.5s;
+
+        }
+
+        .sanity-fill {
+
+            background: linear-gradient(90deg, #8b0000, #ff4444);
+
+        }
+
+        .warmth-fill {
+
+            background: linear-gradient(90deg, #0044aa, #44aaff);
+
+        }
+
+        #jumpscare {
+
+            display: none;
+
+            position: fixed;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            background: #000;
+
+            z-index: 9999;
+
+            align-items: center;
+
+            justify-content: center;
+
+            flex-direction: column;
+
+        }
+
+        #jumpscare .face {
+
+            font-size: 300px;
+
+            animation: shake 0.1s infinite;
+
+            filter: brightness(1.5) contrast(1.5);
+
+        }
+
+        @keyframes shake {
+
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+
+            25% { transform: translate(-10px, 10px) rotate(-5deg); }
+
+            50% { transform: translate(10px, -10px) rotate(5deg); }
+
+            75% { transform: translate(-10px, -10px) rotate(-5deg); }
+
+        }
+
+        #death-screen, #win-screen {
+
+            display: none;
+
+            text-align: center;
+
+            padding: 50px;
+
+        }
+
+        #death-screen h2 {
+
+            color: #8b0000;
+
+            font-size: 3em;
+
+            text-shadow: 0 0 20px #ff0000;
+
+            margin-bottom: 20px;
+
+        }
+
+        #win-screen h2 {
+
+            color: #44aa44;
+
+            font-size: 3em;
+
+            text-shadow: 0 0 20px #00ff00;
+
+            margin-bottom: 20px;
+
+        }
+
+        .death-text, .win-text {
+
+            font-size: 1.3em;
+
+            line-height: 1.8;
+
+            margin-bottom: 30px;
+
+        }
+
+        .inventory {
+
+            background: rgba(0,0,0,0.8);
+
+            border: 1px solid #333;
+
+            padding: 10px;
+
+            margin-bottom: 20px;
+
+        }
+
+        .inventory h4 {
+
+            color: #666;
+
+            margin-bottom: 10px;
+
+        }
+
+        .inventory-items {
+
+            display: flex;
+
+            gap: 10px;
+
+            flex-wrap: wrap;
+
+        }
+
+        .inv-item {
+
+            background: #1a1a1a;
+
+            padding: 5px 15px;
+
+            border: 1px solid #444;
+
+            font-size: 0.9em;
+
+        }
+
+        .typewriter {
+
+            overflow: hidden;
+
+            border-right: 2px solid #8b0000;
+
+            animation: blink-caret 0.75s step-end infinite;
+
+        }
+
+        @keyframes blink-caret {
+
+            50% { border-color: transparent; }
+
+        }
+
+        .glitch {
+
+            animation: glitch 0.3s infinite;
+
+        }
+
+        @keyframes glitch {
+
+            0% { transform: translate(0); filter: hue-rotate(0deg); }
+
+            20% { transform: translate(-2px, 2px); filter: hue-rotate(90deg); }
+
+            40% { transform: translate(2px, -2px); filter: hue-rotate(180deg); }
+
+            60% { transform: translate(-2px, -2px); filter: hue-rotate(270deg); }
+
+            80% { transform: translate(2px, 2px); filter: hue-rotate(360deg); }
+
+            100% { transform: translate(0); filter: hue-rotate(0deg); }
+
+        }
+
+        .blood-drip {
+
+            position: absolute;
+
+            width: 3px;
+
+            height: 0;
+
+            background: linear-gradient(180deg, transparent, #8b0000, #ff0000);
+
+            animation: drip 3s ease-in infinite;
+
+        }
+
+        @keyframes drip {
+
+            0% { height: 0; opacity: 0; }
+
+            10% { opacity: 1; }
+
+            100% { height: 100px; opacity: 0; }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="snow" id="snow"></div>
+
+    <div id="game-container">
+
+        <!-- Title Screen -->
+
+        <div id="title-screen">
+
+            <div class="creepy-santa">🎅</div>
+
+            <h1>ПРОКЛЯТЫЙ ДЕД МОРОЗ</h1>
+
+            <p class="subtitle">"Он знает, когда ты спишь... Он знает, когда ты не спишь..."</p>
+
+            <p style="color: #666; margin: 20px 0;">
+
+                31 декабря. Заброшенный дом на окраине деревни.<br>
+
+                Ты слышишь звон колокольчиков в ночи...
+
+            </p>
+
+            <button class="start-btn" onclick="startGame()">НАЧАТЬ ИГРУ</button>
+
+            <p style="color: #444; margin-top: 30px; font-size: 0.9em;">
+
+                ⚠️ Игра содержит пугающие элементы
+
+            </p>
+
+        </div>
+
+        <!-- Game Screen -->
+
+        <div id="game-screen">
+
+            <div class="stats-bar">
+
+                <div class="stat">
+
+                    <span class="stat-icon">🧠</span>
+
+                    <span>Рассудок:</span>
+
+                    <div class="stat-bar">
+
+                        <div class="stat-fill sanity-fill" id="sanity-bar" style="width: 100%"></div>
+
+                    </div>
+
+                </div>
+
+                <div class="stat">
+
+                    <span class="stat-icon">❄️</span>
+
+                    <span>Тепло:</span>
+
+                    <div class="stat-bar">
+
+                        <div class="stat-fill warmth-fill" id="warmth-bar" style="width: 100%"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="inventory" id="inventory">
+
+                <h4>📦 Инвентарь:</h4>
+
+                <div class="inventory-items" id="inventory-items">
+
+                    <span style="color: #444;">Пусто</span>
+
+                </div>
+
+            </div>
+
+            <div class="scene-image" id="scene-image">🏚️</div>
+
+            
+
+            <div class="story-text" id="story-text"></div>
+
+            
+
+            <div class="choices" id="choices"></div>
+
+        </div>
+
+        <!-- Death Screen -->
+
+        <div id="death-screen">
+
+            <div style="font-size: 150px;">💀</div>
+
+            <h2>ТЫ ПОГИБ</h2>
+
+            <p class="death-text" id="death-text"></p>
+
+            <button class="start-btn" onclick="startGame()">НАЧАТЬ ЗАНОВО</button>
+
+        </div>
+
+        <!-- Win Screen -->
+
+        <div id="win-screen">
+
+            <div style="font-size: 150px;">🌅</div>
+
+            <h2>ТЫ ВЫЖИЛ</h2>
+
+            <p class="win-text" id="win-text"></p>
+
+            <button class="start-btn" onclick="startGame()">ИГРАТЬ СНОВА</button>
+
+        </div>
+
+    </div>
+
+    <!-- Jumpscare -->
+
+    <div id="jumpscare">
+
+        <div class="face">🎅</div>
+
+    </div>
+
+    <script>
+
+        // Create snow
+
+        function createSnow() {
+
+            const snowContainer = document.getElementById('snow');
+
+            for (let i = 0; i < 50; i++) {
+
+                const snowflake = document.createElement('div');
+
+                snowflake.className = 'snowflake';
+
+                snowflake.innerHTML = '❄';
+
+                snowflake.style.left = Math.random() * 100 + '%';
+
+                snowflake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+
+                snowflake.style.fontSize = (Math.random() * 15 + 10) + 'px';
+
+                snowContainer.appendChild(snowflake);
+
+            }
+
+        }
+
+        createSnow();
+
+        // Game state
+
+        let gameState = {
+
+            sanity: 100,
+
+            warmth: 100,
+
+            inventory: [],
+
+            flags: {},
+
+            currentScene: 'start'
+
+        };
+
+        // Scenes
+
+        const scenes = {
+
+            start: {
+
+                image: '🏚️',
+
+                text: `Метель воет за окнами заброшенного дома. Ты не помнишь, как оказался здесь — последнее воспоминание: ты шёл по лесной дороге, и вдруг... звон колокольчиков.
+
+Теперь ты стоишь в тёмной прихожей. Пахнет сыростью и чем-то сладким — как старые ёлочные игрушки. В глубине дома что-то скрипит.
+
+На пыльном зеркале кто-то написал пальцем: "ОН ИДЁТ"`,
+
+                warning: false,
+
+                choices: [
+
+                    { text: "🚪 Исследовать дом", next: "hallway" },
+
+                    { text: "🔦 Поискать источник света", next: "find_light" },
+
+                    { text: "👂 Прислушаться к звукам", next: "listen", sanity: -10 }
+
+                ]
+
+            },
+
+            find_light: {
+
+                image: '🕯️',
+
+                text: `Ты шаришь руками по стенам и находишь старые спички на подоконнике. Чиркнув спичкой, ты видишь огарок свечи на столике.
+
+Тусклый свет выхватывает из темноты странную картину на стене — Дед Мороз с пустыми глазницами смотрит прямо на тебя. Под картиной надпись: "ДЕДУШКА ВСЕГДА ЗНАЕТ"
+
+В свете свечи ты замечаешь дверь в подвал и лестницу на второй этаж.`,
+
+                addItem: "🕯️ Свеча",
+
+                choices: [
+
+                    { text: "⬆️ Подняться на второй этаж", next: "upstairs" },
+
+                    { text: "⬇️ Спуститься в подвал", next: "basement_door" },
+
+                    { text: "🖼️ Рассмотреть картину ближе", next: "painting", sanity: -15 }
+
+                ]
+
+            },
+
+            listen: {
+
+                image: '👂',
+
+                text: `Ты замираешь и прислушиваешься. Сначала только вой ветра... но потом...
+
+"Хо... хо... хо..."
+
+Низкий, утробный смех. Он идёт отовсюду и ниоткуда. С каждым "хо" он становится ближе.
+
+Ты слышишь тяжёлые шаги на втором этаже. Что-то волочится по полу — будто мешок с чем-то тяжёлым.
+
+"Был ли ты хорошим... мальчиком?"
+
+Шёпот раздаётся прямо у тебя за спиной.`,
+
+                warning: true,
+
+                choices: [
+
+                    { text: "🏃 БЕЖАТЬ!", next: "run_hallway" },
+
+                    { text: "😱 Медленно обернуться", next: "turn_around", sanity: -20 }
+
+                ]
+
+            },
+
+            turn_around: {
+
+                image: '🎅',
+
+                text: `Ты медленно оборачиваешься...
+
+Пусто. Никого нет. Только эхо смеха затихает в углах.
+
+На полу, где ты только что стоял, появились влажные следы — красные, как клюквенный сок... или как кровь.
+
+Следы ведут к подвальной двери.`,
+
+                warning: true,
+
+                sanityDrain: true,
+
+                choices: [
+
+                    { text: "👣 Идти по следам", next: "basement_door" },
+
+                    { text: "⬆️ Бежать на второй этаж", next: "upstairs" },
+
+                    { text: "🚪 Попытаться выйти из дома", next: "try_exit" }
+
+                ]
+
+            },
+
+            hallway: {
+
+                image: '🚪',
+
+                text: `Коридор тянется вглубь дома. Обои свисают клочьями, обнажая почерневшие доски. На стенах — детские рисунки. Все они изображают одно и то же: большая красная фигура, маленькие фигурки вокруг неё, и много-много красного.
+
+Под одним рисунком детской рукой написано: "ДЕДУШКА ЗАБРАЛ ВАНЮ"
+
+Слева — дверь в гостиную. Справа — кухня. Впереди — лестница наверх.`,
+
+                warmthDrain: true,
+
+                choices: [
+
+                    { text: "🛋️ Войти в гостиную", next: "living_room" },
+
+                    { text: "🍳 Проверить кухню", next: "kitchen" },
+
+                    { text: "⬆️ Подняться по лестнице", next: "upstairs" }
+
+                ]
+
+            },
+
+            living_room: {
+
+                image: '🎄',
+
+                text: `В гостиной стоит ёлка. Древняя, засохшая, но украшенная. Вместо шаров на ней висят... фотографии. Десятки детских лиц смотрят на тебя. Все улыбаются. Под каждой фотографией — дата. Последняя — 31 декабря прошлого года.
+
+Под ёлкой лежит один подарок. Красная бумага, чёрная лента. Бирка: "ДЛЯ ТЕБЯ"
+
+Камин холоден, но в нём что-то блестит.`,
+
+                choices: [
+
+                    { text: "🎁 Открыть подарок", next: "open_gift" },
+
+                    { text: "🔥 Проверить камин", next: "fireplace" },
+
+                    { text: "📷 Рассмотреть фотографии", next: "photos", sanity: -10 }
+
+                ]
+
+            },
+
+            photos: {
+
+                image: '📷',
+
+                text: `Ты подходишь ближе к фотографиям. Все эти дети... что-то в них странное.
+
+Ты понимаешь. Все они смотрят в одну точку — на камеру, да, но словно СКВОЗЬ неё. Словно на того, кто стоял ЗА фотографом.
+
+И у всех в глазах один и тот же ужас, спрятанный за вынужденной улыбкой.
+
+Ты замечаешь своё отражение в стекле рамки. За твоим плечом стоит высокая фигура в красном...
+
+Ты резко оборачиваешься — никого.`,
+
+                warning: true,
+
+                choices: [
+
+                    { text: "🎁 Открыть подарок под ёлкой", next: "open_gift" },
+
+                    { text: "🏃 Уйти из гостиной", next: "hallway" }
+
+                ]
+
+            },
+
+            open_gift: {
+
+                image: '🎁',
+
+                text: `Трясущимися руками ты развязываешь чёрную ленту. Бумага хрустит под пальцами.
+
+Внутри — старая деревянная шкатулка. Открыв её, ты находишь пожелтевшую записку и ржавый ключ.
+
+Записка гласит: "Единственный способ спастись — найти посох раньше, чем он найдёт тебя. Подвал. Но остерегайся — в темноте он ВИДИТ. Только огонь держит его на расстоянии. — Тот, кто не успел"
+
+Под запиской лежит связка сушёной рябины.`,
+
+                addItem: "🗝️ Ржавый ключ",
+
+                addItem2: "🍒 Рябина",
+
+                choices: [
+
+                    { text: "⬇️ Идти в подвал", next: "basement_door" },
+
+                    { text: "🔍 Поискать огонь", next: "find_light" }
+
+                ]
+
+            },
+
+            fireplace: {
+
+                image: '🔥',
+
+                text: `В камине ты находишь полусгоревший дневник. Страницы хрупкие, но несколько записей ещё можно прочесть:
+
+"...он пришёл в канун Нового Года. Дети были так рады. Они не понимали, почему он не уходит..."
+
+"...мешок. Боже, мешок ДВИГАЕТСЯ..."
+
+"...он не Дед Мороз. Он НИКОГДА им не был. Это что-то древнее, что носит его личину..."
+
+"...огонь. Только огонь. Сжечь посох..."
+
+Остальные страницы превратились в пепел.`,
+
+                choices: [
+
+                    { text: "⬇️ Идти искать посох в подвал", next: "basement_door" },
+
+                    { text: "🛋️ Обыскать гостиную дальше", next: "living_room" }
+
+                ]
+
+            },
+
+            kitchen: {
+
+                image: '🍳',
+
+                text: `Кухня в беспорядке. Разбитые тарелки, перевёрнутые стулья... следы борьбы.
+
+На столе стоит тарелка с печеньем и стакан молока. Печенье свежее. Молоко ещё не скисло.
+
+КТО-ТО БЫЛ ЗДЕСЬ НЕДАВНО.
+
+В углу ты замечаешь маленький топорик для разделки мяса.`,
+
+                choices: [
+
+                    { text: "🪓 Взять топорик", next: "take_axe" },
+
+                    { text: "🍪 Изучить печенье", next: "cookies", sanity: -5 },
+
+                    { text: "↩️ Вернуться в коридор", next: "hallway" }
+
+                ]
+
+            },
+
+            take_axe: {
+
+                image: '🪓',
+
+                text: `Ты берёшь топорик. Рука чувствует уверенность от холодного металла.
+
+Но как только ты поднимаешь его, раздаётся ЗВОН. Колокольчики. Совсем рядом.
+
+"Непослушные дети получают УГОЛЬ..."
+
+Голос. Он В ДОМЕ.
+
+"А ОЧЕНЬ непослушные..."
+
+Шаги. Тяжёлые. Приближаются.`,
+
+                addItem: "🪓 Топорик",
+
+                warning: true,
+
+                choices: [
+
+                    { text: "🚪 Спрятаться в кладовке", next: "hide_pantry" },
+
+                    { text: "🏃 Бежать в подвал", next: "basement_run" },
+
+                    { text: "⚔️ Приготовиться к бою", next: "fight_santa", sanity: -15 }
+
+                ]
+
+            },
+
+            cookies: {
+
+                image: '🍪',
+
+                text: `Ты наклоняешься к тарелке. Обычное печенье... с красными крапинками. Сначала ты думаешь — клюква.
+
+Но нет. Это не ягоды.
+
+На печенье — чьи-то крошечные отпечатки. Детские пальцы. И красные... капли.
+
+Тебя выворачивает. Когда ты поднимаешь глаза, на запотевшем окне появляется надпись, словно выводимая невидимым пальцем:
+
+"ТЫ СЛЕДУЮЩИЙ"`,
+
+                warning: true,
+
+                choices: [
+
+                    { text: "🏃 БЕЖАТЬ!", next: "hallway" },
+
+                    { text: "😨 Оцепенеть от страха", next: "freeze_kitchen" }
+
+                ]
+
+            },
+
+            freeze_kitchen: {
+
+                image: '❄️',
+
+                text: `Ты не можешь двинуться. Холод сковывает члены — и это не просто страх. Температура в кухне падает. Изо рта идёт пар.
+
+Ты ЧУВСТВУЕШЬ его присутствие за спиной. Дыхание — холодное, как могильный воздух — касается твоей шеи.
+
+"Хо-хо-хо... Я знаю, кто был непослушным..."
+
+Рука — огромная, нечеловечески холодная — ложится на твоё плечо.`,
+
+                warning: true,
+
+                warmth: -30,
+
+                choices: [
+
+                    { text: "🍒 Использовать рябину! (если есть)", next: "use_rowan", condition: "🍒 Рябина" },
+
+                    { text: "😱 Закричать", next: "scream_death" }
+
+                ]
+
+            },
+
+            use_rowan: {
+
+                image: '🍒',
+
+                text: `Инстинктивно ты выхватываешь связку рябины из кармана и швыряешь её за спину!
+
+Раздаётся ШИПЕНИЕ — будто раскалённый металл бросили в воду. Вой, полный ярости и боли!
+
+Когда ты оборачиваешься, там никого нет. Только обугленный след на полу в форме огромного сапога.
+
+Рябина сработала. Но это не остановит его надолго. Нужно найти посох и уничтожить его!`,
+
+                removeItem: "🍒 Рябина",
+
+                choices: [
+
+                    { text: "⬇️ Бежать в подвал!", next: "basement_run" }
+
+                ]
+
+            },
+
+            upstairs: {
+
+                image: '🚪',
+
+                text: `Лестница скрипит под ногами. Наверху три двери: детская, спальня и ванная.
+
+Из детской доносится тихий плач.
+
+Из спальни — ничего, но под дверью пробивается тусклый красный свет.
+
+Дверь ванной приоткрыта, и оттуда тянет металлическим запахом.`,
+
+                warmthDrain: true,
+
+                choices: [
+
+                    { text: "🧸 Войти в детскую", next: "kids_room" },
+
+                    { text: "🛏️ Войти в спальню", next: "bedroom" },
+
+                    { text: "🚿 Заглянуть в ванную", next: "bathroom", sanity: -15 }
+
+                ]
+
+            },
+
+            kids_room: {
+
+                image: '🧸',
+
+                text: `Детская. Две маленькие кроватки, разбросанные игрушки, рисунки на стенах.
+
+Плач идёт из шкафа.
+
+Ты открываешь дверцу и видишь... старую куклу. Её механизм сломан, и она издаёт звук, похожий на плач.
+
+Но на полу шкафа лежит записка: "Мама, мы прячемся от дедушки. Он не настоящий. У него ГЛАЗА МЁРТВЫЕ. Когда он улыбается, мы видим зубы. Их слишком много. Мы слышим его на крыше каждую ночь. Пожалуйста, найди нас. Мы в под—"
+
+Записка обрывается.`,
+
+                choices: [
+
+                    { text: "⬇️ Идти в подвал!", next: "basement_door" },
+
+                    { text: "🛏️ Проверить спальню", next: "bedroom" }
+
+                ]
+
+            },
+
+            bedroom: {
+
+                image: '🛏️',
+
+                text: `Красный свет пульсирует из-под двери. Ты толкаешь её...
+
+Комната залита красным светом от старого ночника в форме звезды. На кровати лежит что-то под одеялом. Большое. Неподвижное.
+
+На прикроватной тумбочке — фотография счастливой семьи и флакон святой воды.`,
+
+                choices: [
+
+                    { text: "💧 Взять святую воду", next: "take_holy_water" },
+
+                    { text: "😨 Проверить кровать", next: "check_bed", sanity: -20 },
+
+                    { text: "↩️ Уйти тихо", next: "upstairs" }
+
+                ]
+
+            },
+
+            take_holy_water: {
+
+                image: '💧',
+
+                text: `Ты хватаешь флакон. Он тёплый — странно, ведь в доме так холодно.
+
+То, что лежит на кровати, ШЕВЕЛИТСЯ.
+
+Ты не ждёшь. Вылетаешь из комнаты, хлопнув дверью. Сердце колотится.`,
+
+                addItem: "💧 Святая вода",
+
+                choices: [
+
+                    { text: "⬇️ Бежать в подвал!", next: "basement_run" },
+
+                    { text: "🧸 Скрыться в детской", next: "kids_room" }
+
+                ]
+
+            },
+
+            check_bed: {
+
+                image: '💀',
+
+                text: `Ты подходишь к кровати. Рука дрожит, когда ты тянешься к одеялу.
+
+Откидываешь его...
+
+Старик. Мёртвый. Застывший в гримасе ужаса. На его лице — обморожение. В руках он сжимает деревянную игрушку — Деда Мороза.
+
+Из груди торчит сосулька — как клинок.
+
+Его мёртвые глаза внезапно ФОКУСИРУЮТСЯ НА ТЕБЕ.
+
+"Бе...ги..." — хрипит труп.`,
+
+                warning: true,
+
+                jumpscare: true,
+
+                choices: [
+
+                    { text: "🏃 БЕЖАТЬ!!!", next: "basement_run" }
+
+                ]
+
+            },
+
+            bathroom: {
+
+                image: '🩸',
+
+                text: `Ванная. Зеркало разбито. На кафеле — надписи, сделанные чем-то тёмно-красным.
+
+"ОН НЕ ОСТАНОВИТСЯ"
+
+"МЫ БЫЛИ ХОРОШИМИ"
+
+"ПОЧЕМУ ОН НАС ЗАБРАЛ"
+
+"МЕШОК МЕШОК МЕШОК"
+
+В ванной, полной чёрной ледяной воды, плавает красный колпак.`,
+
+                warning: true,
+
+                choices: [
+
+                    { text: "↩️ Уйти", next: "upstairs" },
+
+                    { text: "👆 Вытащить колпак", next: "take_cap", sanity: -10 }
+
+                ]
+
+            },
+
+            take_cap: {
+
+                image: '🎅',
+
+                text: `Ты тянешься к колпаку...
+
+Что-то хватает тебя за руку ИЗ-ПОД ВОДЫ!
+
+Ты вырываешь руку и отскакиваешь. На запястье — следы от хватки. Обморожение.
+
+Вода в ванной начинает ПОДНИМАТЬСЯ. Из неё появляется лицо — детское, синее, мёртвое.
+
+"Не ходи в подвал... Там ОН..."
+
+Лицо исчезает. Вода успокаивается.`,
+
+                warning: true,
+
+                warmth: -20,
+
+                choices: [
+
+                    { text: "⬇️ Всё равно идти в подвал", next: "basement_door" },
+
+                    { text: "🚪 Попытаться выбраться из дома", next: "try_exit" }
+
+                ]
+
+            },
+
+            try_exit: {
+
+                image: '🚪',
+
+                text: `Ты бросаешься к входной двери. Дёргаешь — заперто. Толкаешь плечом — не поддаётся.
+
+Окна заколочены снаружи. Стены словно сжимаются вокруг тебя.
+
+"Хо-хо-хо... Никто не уходит с праздника раньше времени..."
+
+Голос звучит отовсюду.
+
+"У нас впереди СТОЛЬКО веселья..."
+
+Ты понимаешь: единственный выход — уничтожить его. Для этого нужен посох.
+
+Подвал.`,
+
+                warning: true,
+
+                choices: [
+
+                    { text: "⬇️ Идти в подвал", next: "basement_door" }
+
+                ]
+
+            },
+
+            hide_pantry: {
+
+                image: '📦',
+
+                text: `Ты влетаешь в кладовку и закрываешь за собой дверь. Темнота. Сердце бешено колотится.
+
+Шаги снаружи. Тяжёлые. Медленные. Они приближаются.
+
+Останавливаются у двери.
+
+Тишина.
+
+"Я знаю, что ты там..."
+
+Скрежет. Он царапает дверь.
+
+"Прятки? Я ЛЮБЛЮ прятки..."
+
+Ты затаил дыхание. Проходит минута. Две. Шаги удаляются.`,
+
+                warmth: -15,
+
+                choices: [
+
+                    { text: "⏰ Подождать ещё", next: "wait_pantry" },
+
+                    { text: "🚪 Тихо выйти", next: "basement_door" }
+
+                ]
+
+            },
+
+            wait_pantry: {
+
+                image: '⏰',
+
+                text: `Ты ждёшь. И ждёшь. Тишина.
+
+Вдруг ты чувствуешь ДЫХАНИЕ на своей шее. Холодное. Прямо ЗДЕСЬ.
+
+"Нашёл..."`,
+
+                warning: true,
+
+                jumpscare: true,
+
+                next: "death_found"
+
+            },
+
+            fight_santa: {
+
+                image: '⚔️',
+
+                text: `Ты разворачиваешься с топориком наготове!
+
+Перед тобой — он. Дед Мороз. Но это НЕ человек.
+
+Восемь футов роста. Шуба — не мех, а что-то... живое. Борода шевелится, как черви. Глаза — чёрные провалы, в глубине которых мерцает что-то голодное.
+
+"Непослушный мальчик..." — голос как треск ломающегося льда.
+
+Ты замахиваешься топориком...
+
+Он ЛОВИТ лезвие голой рукой. Металл покрывается инеем и крошится как стекло.
+
+"Моя очередь."`,
+
+                warning: true,
+
+                jumpscare: true,
+
+                next: "death_fight"
+
+            },
+
+            basement_door: {
+
+                image: '⬇️',
+
+                text: `Дверь в подвал. Массивная, дубовая, покрытая инеем. На ней — огромный замок.
+
+Если у тебя есть ключ, ты можешь открыть её.
+
+Снизу тянет холодом и... чем-то сладковатым. Гнилым.
+
+За спиной слышится далёкий смех: "Хо-хо-хо..."`,
+
+                choices: [
+
+                    { text: "🔓 Открыть замок (нужен ключ)", next: "basement", condition: "🗝️ Ржавый ключ" },
+
+                    { text: "🔍 Искать ключ", next: "living_room" },
+
+                    { text: "⬆️ Подняться наверх", next: "upstairs" }
+
+                ]
+
+            },
+
+            basement_run: {
+
+                image: '🏃',
+
+                text: `Ты несёшься к подвалу. Шаги за спиной. Колокольчики звенят всё громче.
+
+"Не убежишь... НЕ УБЕЖИШЬ!"
+
+Дверь подвала! Если у тебя есть ключ — это твой шанс!`,
+
+                warning: true,
+
+                choices: [
+
+                    { text: "🔓 Открыть дверь! (нужен ключ)", next: "basement", condition: "🗝️ Ржавый ключ" },
+
+                    { text: "😱 Нет ключа!", next: "death_chase" }
+
+                ]
+
+            },
+
+            basement: {
+
+                image: '🌑',
+
+                text: `Ключ поворачивается. Замок со скрежетом открывается.
+
+Ты вваливаешься внутрь и захлопываешь дверь за собой. Щеколда! Ты задвигаешь её.
+
+Грохот снаружи! Он бьёт в дверь. Дерево трещит, но держится.
+
+"Я ПОДОЖДУ... У МЕНЯ ВЕЧНОСТЬ..."
+
+Удары прекращаются.
+
+Лестница уходит во тьму. Свеча (если есть) освещает лишь несколько ступеней.`,
+
+                warmth: -10,
+
+                choices: [
+
+                    { text: "🕯️ Спускаться со свечой (если есть)", next: "basement_lit", condition: "🕯️ Свеча" },
+
+                    { text: "🌑 Спускаться в темноте", next: "basement_dark", sanity: -15 }
+
+                ]
+
+            },
+
+            basement_lit: {
+
+                image: '🕯️',
+
+                text: `Свеча освещает путь. Подвал огромный — больше, чем должен быть у такого дома.
+
+Стены покрыты инеем. В углу — огромный мешок. Он ШЕВЕЛИТСЯ.
+
+И ты видишь ЕГО.
+
+Посох. Деревянный, покрытый рунами, с навершием в виде ледяной звезды. Он стоит в центре пентаграммы, выложенной из костей.
+
+"ТАК ВОТ КТО БЫЛ НЕПОСЛУШНЫМ..."
+
+Голос СЗАДИ!
+
+Он здесь. Он спустился через дымоход.`,
+
+                warning: true,
+
+                choices: [
+
+                    { text: "🏃 Схватить посох!", next: "grab_staff" },
+
+                    { text: "💧 Использовать святую воду! (если есть)", next: "use_holy_water", condition: "💧 Святая вода" }
+
+                ]
+
+            },
+
+            basement_dark: {
+
+                image: '🌑',
+
+                text: `Тьма абсолютная. Ты спускаешься на ощупь. Каждая ступенька может быть последней.
+
+Что-то касается твоего лица. Мягкое. Свисает с потолка.
+
+Ты хватаешь это... и понимаешь, что держишь чью-то руку. Холодную. Маленькую.
+
+ДЕТИ. Они подвешены к потолку, как ёлочные игрушки.
+
+Ты кричишь. Твой крик отражается от стен.
+
+"Ты разбудил моих ПОМОЩНИКОВ..."
+
+Что-то хватает тебя за ноги.`,
+
+                warning: true,
+
+                jumpscare: true,
+
+                sanity: -30,
+
+                choices: [
+
+                    { text: "💧 Святая вода! (если есть)", next: "use_holy_water_dark", condition: "💧 Святая вода" },
+
+                    { text: "🏃 Бежать вперёд!", next: "grab_staff_dark" }
+
+                ]
+
+            },
+
+            grab_staff: {
+
+                image: '✨',
+
+                text: `Ты бросаешься к посоху! Пальцы смыкаются на ледяном дереве.
+
+Боль! Обжигающий холод! Но ты держишь!
+
+"ОТПУСТИ!" — рёв позади, — "ЭТО МОЁ!"
+
+Руны на посохе начинают светиться. Ты видишь всё: как он был вызван столетия назад, как каждый Новый Год он приходит за детьми, как этот дом стал его логовом.
+
+И ты видишь, как его уничтожить.
+
+ОГОНЬ. Посох должен сгореть!`,
+
+                choices: [
+
+                    { text: "🕯️ Поджечь посох свечой! (если есть)", next: "victory", condition: "🕯️ Свеча" },
+
+                    { text: "🪓 Разрубить посох! (если есть топорик)", next: "break_staff", condition: "🪓 Топорик" },
+
+                    { text: "😱 У меня ничего нет!", next: "death_staff" }
+
+                ]
+
+            },
+
+            grab_staff_dark: {
+
+                image: '✨',
+
+                text: `Вслепую ты бежишь вперёд! Что-то царапает тебя, хватает, но ты вырываешься!
+
+Рука натыкается на что-то... деревянное. Посох!
+
+Но в темноте ты не видишь, как уничтожить его. Холод сковывает тело. Голоса вокруг — детские, но неправильные:
+
+"Присоединяйся к нам..."
+
+"Дедушка хороший..."
+
+"Навсегда..."`,
+
+                warning: true,
+
+                choices: [
+
+                    { text: "💧 Облить посох святой водой! (если есть)", next: "holy_water_victory", condition: "💧 Святая вода" },
+
+                    { text: "😱 Темнота поглощает...", next: "death_darkness" }
+
+                ]
+
+            },
+
+            use_holy_water: {
+
+                image: '💧',
+
+                text: `Ты швыряешь содержимое флакона прямо в него!
+
+ВИЗГ! Такого звука ты никогда не слышал — как если бы кричал сам ад!
+
+Его лицо ТАЕТ. Под красной маской — что-то древнее, костяное, голодное. Он отступает, закрывая лицо.
+
+"ПРОКЛЯТЫЙ... ЭТО БОЛЬНО..."
+
+Сейчас! Хватай посох!`,
+
+                removeItem: "💧 Святая вода",
+
+                choices: [
+
+                    { text: "✨ Схватить посох!", next: "grab_staff" }
+
+                ]
+
+            },
+
+            use_holy_water_dark: {
+
+                image: '💧',
+
+                text: `Вслепую ты бросаешь святую воду вокруг!
+
+Шипение! Вопли! Хватки ослабевают!
+
+В свете, исходящем от дымящихся тел, ты видишь посох в нескольких метрах!`,
+
+                removeItem: "💧 Святая вода",
+
+                choices: [
+
+                    { text: "✨ Бежать к посоху!", next: "grab_staff" }
+
+                ]
+
+            },
+
+            break_staff: {
+
+                image: '🪓',
+
+                text: `Ты замахиваешься топориком и обрушиваешь его на посох!
+
+ТРРРАК!
+
+Дерево раскалывается! Но этого недостаточно — руны всё ещё светятся, обломки соединяются обратно!
+
+"ГЛУПЕЦ! МЕНЯ НЕЛЬЗЯ УБИТЬ!"
+
+Но ты замечаешь — там, где дерево надломлено, что-то мерцает. Осколок льда размером с палец. Это СЕРДЦЕ посоха!
+
+Если только раздавить его...`,
+
+                choices: [
+
+                    { text: "💪 Раздавить сердце!", next: "victory_crush" }
+
+                ]
+
+            },
+
+            victory: {
+
+                image: '🔥',
+
+                text: `Ты подносишь пламя свечи к посоху.
+
+Дерево вспыхивает мгновенно, будто пропитано смолой столетий!
+
+"НЕЕЕЕТ!"
+
+Он рвётся к тебе — но поздно. Огонь пожирает посох. Руны гаснут одна за другой.
+
+А потом... он начинает РАЗВАЛИВАТЬСЯ. Шуба опадает, борода рассыпается инеем, лицо трескается как старый лёд.
+
+"Это... невозможно... я ВЕЧЕН..."
+
+С последним словом он разбивается на тысячу ледяных осколков.
+
+Рассвет пробивается сквозь заколоченные окна. Доски падают сами собой. Двери открываются.
+
+Ты свободен.`,
+
+                win: true,
+
+                winText: `Ты уничтожил проклятие. 
+
+Дом, простоявший столетие, начал рассыпаться за твоей спиной. К утру от него не останется и следа.
+
+Тела детей в подвале рассыпались снегом — их души наконец обрели покой.
+
+Ты выходишь на заснеженную поляну. Солнце поднимается над лесом. Метель стихла.
+
+Где-то вдали слышен бой курантов. Полночь. Новый Год.
+
+Этот праздник будет другим.
+
+**КОНЕЦ**
+
+🎖️ Ты получил концовку: "ОСВОБОДИТЕЛЬ"`
+
+            },
+
+            victory_crush: {
+
+                image: '💎',
+
+                text: `Ты хватаешь ледяной осколок. Холод обжигает пальцы, но ты стискиваешь его со всей силы!
+
+"НЕ СМЕЙ!"
+
+Он бросается на тебя — но ты СЖИМАЕШЬ!
+
+ХРУСТЬ.
+
+Мир замирает. Тишина.
+
+А потом — взрыв света и холода! Тебя отбрасывает к стене.
+
+Когда ты открываешь глаза, подвал залит солнечным светом из разрушенного потолка. Снег падает на лицо — чистый, тёплый, живой.
+
+Его больше нет.`,
+
+                win: true,
+
+                winText: `Ты уничтожил сердце зла.
+
+Древнее проклятие рассеялось. Дух, притворявшийся Дедом Морозом сотни лет, наконец упокоился.
+
+Дети, которых он забрал... ты чувствуешь их благодарность. Лёгкий ветерок касается твоей щеки, как детская ладошка.
+
+Ты поднимаешься из руин дома. Рассвет. Первый день нового года.
+
+Где-то вдали — огни деревни. Живые люди. Настоящий праздник.
+
+Ты идёшь к свету.
+
+**КОНЕЦ**
+
+🏆 Ты получил концовку: "РАЗРУШИТЕЛЬ ПРОКЛЯТИЯ"`
+
+            },
+
+            holy_water_victory: {
+
+                image: '💧',
+
+                text: `Ты разбиваешь флакон о посох!
+
+Святая вода впитывается в древнее дерево — и оно начинает КРИЧАТЬ. Посох корчится в твоих руках как живое существо.
+
+Руны вспыхивают белым огнём и гаснут одна за другой. Посох чернеет, рассыпается прахом...
+
+Тьма вокруг отступает. Мёртвые дети опадают с потолка снежными хлопьями.
+
+И ты слышишь удаляющийся вой — полный ярости и отчаяния:
+
+"ЭТО НЕ КОНЕЦ... Я ВЕРНУСЬ... ЧЕРЕЗ СТО ЛЕТ..."
+
+Но сегодня — ты победил.`,
+
+                win: true,
+
+                winText: `Святая вода очистила проклятый артефакт.
+
+Дух зла изгнан, но не уничтожен полностью. Он вернётся — через сто лет, в другой дом, к другим детям.
+
+Но это будет проблема другого поколения.
+
+Ты выбираешься из подвала. Дом ещё стоит, но чувствуется... иначе. Легче.
+
+Входная дверь открыта. За ней — рассвет.
+
+Ты уходишь, не оглядываясь.
+
+**КОНЕЦ**
+
+🌙 Ты получил концовку: "ОТСРОЧКА"`
+
+            },
+
+            // DEATH SCENES
+
+            death_found: {
+
+                death: true,
+
+                deathText: `Холодные руки смыкаются на твоей шее.
+
+"Плохие дети... получают УГОЛЬ..."
+
+Последнее, что ты видишь — его лицо в темноте. Улыбка от уха до уха. Слишком много зубов.
+
+Слишком много...
+
+💀 ТЫ МЁРТВ
+
+Спустя год твоя фотография появится на ёлке в гостиной.`
+
+            },
+
+            death_fight: {
+
+                death: true,
+
+                deathText: `Он хватает тебя одной рукой и поднимает в воздух.
+
+"Ты был непослушным мальчиком... Очень, ОЧЕНЬ непослушным..."
+
+Холод проникает в тело. Ты чувствуешь, как замерзает кровь в венах.
+
+"Теперь ты будешь моим... ПОМОЩНИКОМ."
+
+Последнее, что ты помнишь — его мешок поглощает тебя, и темнота.
+
+💀 ТЫ МЁРТВ
+
+Следующий Новый Год ты встретишь в его свите.`
+
+            },
+
+            death_chase: {
+
+                death: true,
+
+                deathText: `Дверь заперта! Ты бьёшься о неё, но она не поддаётся.
+
+Шаги за спиной. Медленные. Уверенные.
+
+"Конец игры... Хо-хо-хо..."
+
+Рука ложится на твоё плечо. Холод. Вечный холод.
+
+"Добро пожаловать в мою семью."
+
+💀 ТЫ МЁРТВ
+
+Твоё лицо теперь на одной из фотографий на ёлке.`
+
+            },
+
+            death_staff: {
+
+                death: true,
+
+                deathText: `Ты держишь посох, но не можешь ничего сделать!
+
+Он выхватывает его из твоих рук.
+
+"Глупый, глупый ребёнок... Ты думал победить МЕНЯ?"
+
+Посох касается твоей груди. Мир становится белым. Холодным.
+
+Вечным.
+
+💀 ТЫ МЁРТВ
+
+Ты стал частью его коллекции навсегда.`
+
+            },
+
+            death_darkness: {
+
+                death: true,
+
+                deathText: `Темнота обретает форму. Сотни маленьких рук тянутся к тебе.
+
+"Присоединяйся..."
+
+"Один из нас..."
+
+"Навсегда..."
+
+Ты пытаешься кричать, но холод забирает твой голос.
+
+Холод забирает ВСЁ.
+
+💀 ТЫ МЁРТВ
+
+Теперь ты — ещё один голос в хоре потерянных детей.`
+
+            },
+
+            scream_death: {
+
+                death: true,
+
+                deathText: `Твой крик захлёбывается в холоде.
+
+"Тише, тише..." — его голос нежен, как смерть, — "Дедушка не любит шумных детей..."
+
+Мир темнеет. Последнее, что ты видишь — его улыбку.
+
+💀 ТЫ МЁРТВ
+
+Крик навсегда застыл в твоём горле.`
+
+            },
+
+            run_hallway: {
+
+                image: '🏃',
+
+                text: `Ты срываешься с места и бежишь вглубь дома!
+
+Сердце колотится. Коридор, двери, лестницы — всё мелькает мимо.
+
+Ты влетаешь в какую-то комнату и захлопываешь дверь.
+
+Тишина. Кажется, оторвался.
+
+Ты оглядываешься — это гостиная. С ёлкой и... подарком под ней.`,
+
+                choices: [
+
+                    { text: "🎁 Открыть подарок", next: "open_gift" },
+
+                    { text: "🔥 Проверить камин", next: "fireplace" }
+
+                ]
+
+            },
+
+            painting: {
+
+                image: '🖼️',
+
+                text: `Ты подходишь ближе к картине. Дед Мороз на ней... меняется.
+
+Сначала ты думаешь — это игра света. Но нет. Его пустые глазницы поворачиваются. Следят за тобой.
+
+Рот — раньше закрытый — теперь растянут в улыбке. Зубов слишком много.
+
+И картина ШЕПЧЕТ:
+
+"Я вижу тебя... Я ВСЕГДА тебя видел..."
+
+Рука на картине начинает ВЫХОДИТЬ из рамы.`,
+
+                warning: true,
+
+                jumpscare: true,
+
+                choices: [
+
+                    { text: "🏃 БЕЖАТЬ!!!", next: "hallway" }
+
+                ]
+
+            }
+
+        };
+
+        // Show jumpscare
+
+        function showJumpscare(callback) {
+
+            const jumpscare = document.getElementById('jumpscare');
+
+            jumpscare.style.display = 'flex';
+
+            
+
+            setTimeout(() => {
+
+                jumpscare.style.display = 'none';
+
+                if (callback) callback();
+
+            }, 1500);
+
+        }
+
+        // Update stats
+
+        function updateStats() {
+
+            document.getElementById('sanity-bar').style.width = gameState.sanity + '%';
+
+            document.getElementById('warmth-bar').style.width = gameState.warmth + '%';
+
+            
+
+            if (gameState.sanity <= 30) {
+
+                document.getElementById('sanity-bar').style.background = '#ff0000';
+
+            }
+
+            if (gameState.warmth <= 30) {
+
+                document.getElementById('warmth-bar').style.background = '#00ffff';
+
+            }
+
+        }
+
+        // Update inventory
+
+        function updateInventory() {
+
+            const container = document.getElementById('inventory-items');
+
+            if (gameState.inventory.length === 0) {
+
+                container.innerHTML = '<span style="color: #444;">Пусто</span>';
+
+            } else {
+
+                container.innerHTML = gameState.inventory.map(item => 
+
+                    `<span class="inv-item">${item}</span>`
+
+                ).join('');
+
+            }
+
+        }
+
+        // Start game
+
+        function startGame() {
+
+            gameState = {
+
+                sanity: 100,
+
+                warmth: 100,
+
+                inventory: [],
+
+                flags: {},
+
+                currentScene: 'start'
+
+            };
+
+            
+
+            document.getElementById('title-screen').style.display = 'none';
+
+            document.getElementById('death-screen').style.display = 'none';
+
+            document.getElementById('win-screen').style.display = 'none';
+
+            document.getElementById('game-screen').style.display = 'block';
+
+            
+
+            updateStats();
+
+            updateInventory();
+
+            showScene('start');
+
+        }
+
+        // Show scene
+
+        function showScene(sceneId) {
+
+            const scene = scenes[sceneId];
+
+            if (!scene) return;
+
+            
+
+            gameState.currentScene = sceneId;
+
+            
+
+            // Check for death
+
+            if (scene.death) {
+
+                showJumpscare(() => {
+
+                    document.getElementById('game-screen').style.display = 'none';
+
+                    document.getElementById('death-screen').style.display = 'block';
+
+                    document.getElementById('death-text').textContent = scene.deathText;
+
+                });
+
+                return;
+
+            }
+
+            
+
+            // Check for win
+
+            if (scene.win) {
+
+                document.getElementById('game-screen').style.display = 'none';
+
+                document.getElementById('win-screen').style.display = 'block';
+
+                document.getElementById('win-text').innerHTML = scene.winText;
+
+                return;
+
+            }
+
+            
+
+            // Update image
+
+            document.getElementById('scene-image').innerHTML = scene.image;
+
+            
+
+            // Update text
+
+            const textEl = document.getElementById('story-text');
+
+            textEl.innerHTML = scene.text;
+
+            textEl.className = 'story-text' + (scene.warning ? ' warning' : '');
+
+            
+
+            // Handle stat changes
+
+            if (scene.sanityDrain) gameState.sanity -= 10;
+
+            if (scene.warmthDrain) gameState.warmth -= 10;
+
+            if (scene.warmth) gameState.warmth += scene.warmth;
+
+            if (scene.sanity) gameState.sanity += scene.sanity;
+
+            
+
+            // Handle items
+
+            if (scene.addItem && !gameState.inventory.includes(scene.addItem)) {
+
+                gameState.inventory.push(scene.addItem);
+
+            }
+
+            if (scene.addItem2 && !gameState.inventory.includes(scene.addItem2)) {
+
+                gameState.inventory.push(scene.addItem2);
+
+            }
+
+            if (scene.removeItem) {
+
+                gameState.inventory = gameState.inventory.filter(i => i !== scene.removeItem);
+
+            }
+
+            
+
+            // Clamp stats
+
+            gameState.sanity = Math.max(0, Math.min(100, gameState.sanity));
+
+            gameState.warmth = Math.max(0, Math.min(100, gameState.warmth));
+
+            
+
+            updateStats();
+
+            updateInventory();
+
+            
+
+            // Check for stat death
+
+            if (gameState.sanity <= 0) {
+
+                showJumpscare(() => {
+
+                    document.getElementById('game-screen').style.display = 'none';
+
+                    document.getElementById('death-screen').style.display = 'block';
+
+                    document.getElementById('death-text').textContent = 
+
+                        "Разум покидает тебя. Голоса... так много голосов...\n\nТы больше не различаешь реальность и кошмар. Возможно, это и к лучшему — ты не чувствуешь боли, когда ОН находит тебя.\n\n💀 БЕЗУМИЕ ПОГЛОТИЛО ТЕБЯ";
+
+                });
+
+                return;
+
+            }
+
+            
+
+            if (gameState.warmth <= 0) {
+
+                showJumpscare(() => {
+
+                    document.getElementById('game-screen').style.display = 'none';
+
+                    document.getElementById('death-screen').style.display = 'block';
+
+                    document.getElementById('death-text').textContent = 
+
+                        "Холод. Всепоглощающий холод.\n\nТы больше не чувствуешь пальцев. Веки тяжелеют. Так хочется спать...\n\nСнег укрывает тебя мягким одеялом. Последнее, что ты слышишь: \"Хо-хо-хо... Сладких снов...\"\n\n💀 ТЫ ЗАМЁРЗ";
+
+                });
+
+                return;
+
+            }
+
+            
+
+            // Show choices
+
+            const choicesContainer = document.getElementById('choices');
+
+            choicesContainer.innerHTML = '';
+
+            
+
+            if (scene.next) {
+
+                // Auto-continue after jumpscare
+
+                if (scene.jumpscare) {
+
+                    showJumpscare(() => showScene(scene.next));
+
+                    return;
+
+                }
+
+                showScene(scene.next);
+
+                return;
+
+            }
+
+            
+
+            if (scene.jumpscare) {
+
+                showJumpscare(() => {
+
+                    renderChoices(scene.choices, choicesContainer);
+
+                });
+
+            } else {
+
+                renderChoices(scene.choices, choicesContainer);
+
+            }
+
+        }
+
+        function renderChoices(choices, container) {
+
+            choices.forEach(choice => {
+
+                const btn = document.createElement('button');
+
+                btn.className = 'choice-btn';
+
+                btn.textContent = choice.text;
+
+                
+
+                // Check conditions
+
+                if (choice.condition && !gameState.inventory.includes(choice.condition)) {
+
+                    btn.disabled = true;
+
+                    btn.style.opacity = '0.4';
+
+                    btn.textContent += ' ❌';
+
+                }
+
+                
+
+                btn.onclick = () => {
+
+                    if (choice.sanity) {
+
+                        gameState.sanity += choice.sanity;
+
+                    }
+
+                    showScene(choice.next);
+
+                };
+
+                
+
+                container.appendChild(btn);
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html>
